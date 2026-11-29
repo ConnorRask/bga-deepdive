@@ -253,4 +253,10 @@ class TileManager {
     public function countSelectableAtDepth(int $depth): int {
         return $this->tiles->getItemsInLocation(["revealed", $depth])->count();
     }
+
+    public function isPlayerOnPredator(int $playerId, int $depth): bool {
+        return $this->tiles->getItemsByFieldName("playerOn", $playerId)
+            ->filter(fn($tile, $x) => $tile->type == "predator")
+            ->countWhere("depth", $depth + 1, true) == 1;
+    }
 }

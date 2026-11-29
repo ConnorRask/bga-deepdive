@@ -272,10 +272,15 @@ export class Game {
         await this.animationManager.slideAndAttach(meepleToMove, tile)
     }
 
-    async notif_tileAdded(args: {player_id: number, player_name: string, tile: Tile}) {
+    async notif_tileAdded(args: {player_id: number, player_name: string, tile: Tile, prevTile: Tile|null}) {
         let meepleToMove = $(this.getTileName(args.tile.id)).querySelector('[id*="meeple"]') as HTMLElement;
         if (meepleToMove) {
             await this.animationManager.slideAndAttach(meepleToMove, $(`meepleHand-${args.player_id}`));
+        } else if (args.prevTile) {
+            meepleToMove = $(this.getTileName(args.prevTile.id)).querySelector('[id*="meeple"]') as HTMLElement;
+            if (meepleToMove) {
+                await this.animationManager.slideAndAttach(meepleToMove, $(`meepleHand-${args.player_id}`));
+            }
         }
 
         await this.handStocks[args.player_id][args.tile.type].addCard(args.tile);

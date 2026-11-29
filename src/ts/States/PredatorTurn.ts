@@ -20,7 +20,7 @@ export class PredatorTurn {
             })
 
             this.bga.statusBar.addActionButton(_('Confirm'), () => this.bga.actions.performAction("actPickTile", {
-                tileId: this.game.depthStocks[args.depths[0] - 1].getSelection().concat(
+                tileId: this.game.revealedStocks[args.depths[0] - 1].getSelection().concat(
                     this.game.revealedStocks[args.depths[1] - 1].getSelection()
                 ).concat(
                     this.game.revealedStocks[args.depths[2] - 1].getSelection()

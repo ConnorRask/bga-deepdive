@@ -23,19 +23,29 @@ class PlayerTurn {
      */
     onEnteringState(args, isCurrentPlayerActive) {
         if (isCurrentPlayerActive) {
+            console.log(args);
             if (args.prevTile && args.prevTile.type != "bubbles") {
-                this.game.revealedStocks[args.depth - 1].setSelectionMode("single", [args.prevTile]);
+                this.game.tileManager.getCardStock(args.prevTile).setSelectionMode("single", [args.prevTile]);
             }
-            this.game.depthStocks[args.depth].setSelectionMode("single");
-            let allowed = this.game.revealedStocks[args.depth].getCards().filter(tile => tile.type != "bubbles" && tile.type != "predator");
-            this.game.revealedStocks[args.depth].setSelectionMode("single", allowed);
-            this.bga.statusBar.addActionButton(_('Confirm'), () => this.bga.actions.performAction("actDoAction", {
-                tileId: this.game.depthStocks[args.depth].getSelection().concat(this.game.revealedStocks[args.depth].getSelection()).concat([args.prevTile])[0].id,
-                fromDeck: this.game.depthStocks[args.depth].getSelection().length > 0
-            }), {
-                disabled: this.game.depthStocks[args.depth].getSelection().length == 0
-                    || this.game.revealedStocks[args.depth].getSelection().length == 0
-                    || (args.depth > 0 && this.game.revealedStocks[args.depth - 1].getSelection().length == 0),
+            args.depthOptions.forEach(depth => {
+                this.game.depthStocks[depth].setSelectionMode("single");
+                let allowed = this.game.revealedStocks[depth].getCards().filter(tile => tile.type != "bubbles" && tile.type != "predator");
+                this.game.revealedStocks[depth].setSelectionMode("single", allowed);
+            });
+            this.bga.statusBar.addActionButton(_('Confirm'), () => {
+                this.bga.actions.performAction("actDoAction", {
+                    tileId: Array.from([0, 1, 2, 3, 4], (x) => [
+                        this.game.depthStocks[x].getSelection(),
+                        this.game.revealedStocks[x].getSelection(),
+                    ]).flat().flat()[0].id,
+                    fromDeck: Array.from([0, 1, 2, 3, 4], (x) => this.game.depthStocks[x].getSelection().length).reduce((accumulator, curValue) => accumulator += curValue) > 0,
+                    depth: Array.from([0, 1, 2, 3, 4], (x) => this.game.depthStocks[x].getSelection().length > 0 || this.game.revealedStocks[x].getSelection().length > 0 ? x : 0).reduce((accumulator, curValue) => accumulator += curValue) + 1
+                });
+            }, {
+                disabled: Array.from([0, 1, 2, 3, 4], (x) => [
+                    this.game.depthStocks[x].getSelection().length,
+                    this.game.revealedStocks[x].getSelection().length,
+                ]).flat().reduce((accum, curVal) => accum += curVal) == 0,
                 id: "confirm"
             });
         }
@@ -44,10 +54,10 @@ class PlayerTurn {
      * This method is called each time we are leaving the game state. You can use this method to perform some user interface changes at this moment.
      */
     onLeavingState(args, isCurrentPlayerActive) {
-        this.game.depthStocks[args.depth].setSelectionMode("none");
-        this.game.revealedStocks[args.depth].setSelectionMode("none");
-        if (args.depth > 0)
-            this.game.revealedStocks[args.depth - 1].setSelectionMode("none");
+        [0, 1, 2, 3, 4].forEach(depth => {
+            this.game.depthStocks[depth].setSelectionMode("none");
+            this.game.revealedStocks[depth].setSelectionMode("none");
+        });
         this.bga.statusBar.removeActionButtons();
     }
 }
@@ -72,7 +82,7 @@ class PredatorTurn {
                 this.game.revealedStocks[depth - 1].setSelectionMode("single", selectable);
             });
             this.bga.statusBar.addActionButton(_('Confirm'), () => this.bga.actions.performAction("actPickTile", {
-                tileId: this.game.depthStocks[args.depths[0] - 1].getSelection().concat(this.game.revealedStocks[args.depths[1] - 1].getSelection()).concat(this.game.revealedStocks[args.depths[2] - 1].getSelection())[0].id
+                tileId: this.game.revealedStocks[args.depths[0] - 1].getSelection().concat(this.game.revealedStocks[args.depths[1] - 1].getSelection()).concat(this.game.revealedStocks[args.depths[2] - 1].getSelection())[0].id
             }), {
                 disabled: this.game.depthStocks[args.depths[0] - 1].getSelection().length == 0
                     || this.game.revealedStocks[args.depths[1] - 1].getSelection().length == 0
@@ -333,6 +343,12 @@ class Game {
         let meepleToMove = $(this.getTileName(args.tile.id)).querySelector('[id*="meeple"]');
         if (meepleToMove) {
             await this.animationManager.slideAndAttach(meepleToMove, $(`meepleHand-${args.player_id}`));
+        }
+        else if (args.prevTile) {
+            meepleToMove = $(this.getTileName(args.prevTile.id)).querySelector('[id*="meeple"]');
+            if (meepleToMove) {
+                await this.animationManager.slideAndAttach(meepleToMove, $(`meepleHand-${args.player_id}`));
+            }
         }
         await this.handStocks[args.player_id][args.tile.type].addCard(args.tile);
     }
