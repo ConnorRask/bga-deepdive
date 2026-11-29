@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\DeepDive;
 
+use Bga\GameFramework\Components\ItemManager\Item;
 use Bga\GameFramework\Components\ItemManager\ItemLocation;
 use Bga\GameFramework\Components\ItemManager\ItemManager;
 use Bga\GameFramework\Helpers\Collection;
@@ -19,7 +20,8 @@ class TileManager {
             locations: [
                 new ItemLocation('deck', true),
                 new ItemLocation('revealed'),
-                new ItemLocation('hand')
+                new ItemLocation('hand'),
+                new ItemLocation('removed')
             ]
         );
 
@@ -258,5 +260,16 @@ class TileManager {
         return $this->tiles->getItemsByFieldName("playerOn", $playerId)
             ->filter(fn($tile, $x) => $tile->type == "predator")
             ->countWhere("depth", $depth + 1, true) == 1;
+    }
+
+    public function doesPlayerHaveRock(int $playerId): bool {
+        return $this->tiles->getItemsInLocation(["hand", $playerId])->filter(fn($t) => $t->type == "rock")->count() > 0;
+    }
+
+    public function removeRockFromPlayer(int $playerId): Tile {
+        $tile = $this->tiles->getItemsInLocation(["hand", $playerId])->filter(fn($t) => $t->type == "rock")->first();
+        $this->tiles->moveItem($tile, "removed");
+
+        return $tile;
     }
 }

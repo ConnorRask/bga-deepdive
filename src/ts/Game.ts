@@ -294,6 +294,10 @@ export class Game {
             }
         })
     }
+
+    async notif_useRock(args: {player_id: number, player_name: string, tile: Tile}) {
+        this.handStocks[args.player_id]["rock"].removeCard(args.tile, {fadeOut: true})
+    }
     
     /*
     Example:

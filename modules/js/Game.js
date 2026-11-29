@@ -360,6 +360,9 @@ class Game {
             }
         });
     }
+    async notif_useRock(args) {
+        this.handStocks[args.player_id]["rock"].removeCard(args.tile, { fadeOut: true });
+    }
 }
 
 export { Game };

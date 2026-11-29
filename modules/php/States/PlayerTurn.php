@@ -38,6 +38,8 @@ class PlayerTurn extends GameState
             $depthOptions[] = $depth;
         } while ($depth < 4 && $this->game->tileManager->isPlayerOnPredator($activePlayerId, $depth));
 
+        if ($this->game->tileManager->doesPlayerHaveRock($activePlayerId) && $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId) == null) $depthOptions = [0, 1, 2, 3, 4];
+
         return [
             "depthOptions" => $depthOptions,
             "prevTile" => $prevTile
@@ -52,12 +54,24 @@ class PlayerTurn extends GameState
     public function actDoAction(int $activePlayerId, int $tileId, bool $fromDeck, int $depth) {
         $i = $this->game->getDepthBackend($activePlayerId) - 1;
         $depthOptions = [$i];
+        $rockOptions = [];
 
         do {
             $i++;
             $depthOptions[] = $i;
         } while ($i < 4 && $this->game->tileManager->isPlayerOnPredator($activePlayerId, $i));
-        if (in_array($depth - 1, $depthOptions)) {
+
+        if ($this->game->tileManager->doesPlayerHaveRock($activePlayerId) && $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId) == null) $rockOptions = [0, 1, 2, 3, 4];
+
+        if (in_array($depth - 1, $depthOptions) || in_array($depth - 1, $rockOptions)) {
+            if (!in_array($depth - 1, $depthOptions)) {
+                $this->notify->all("useRock", '${player_name} used a rock', [
+                    "player_id" => $activePlayerId,
+                    "player_name" => $this->game->getPlayerNameById($activePlayerId),
+                    "tile" => $this->game->tileManager->removeRockFromPlayer($activePlayerId)
+                ]);
+            }
+
             if ($fromDeck) {
                 $newTile = $this->game->tileManager->pickItemFromDeck($depth);
                 $prevTile = null;
