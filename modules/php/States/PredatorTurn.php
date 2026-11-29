@@ -60,10 +60,9 @@ class PredatorTurn extends GameState
                 "tile" => $tile
             ]);
 
-            $meepletiles = [];
-            foreach($this->game->tileManager->getTilesWithPlayer($activePlayerId) as $tile) {
+            $meepletiles = $this->game->tileManager->getTilesWithPlayer($activePlayerId);
+            foreach($meepletiles as $tile) {
                 $this->game->tileManager->setPlayerOn(-1, $tile);
-                $meepletiles[] = $tile;
             }
 
             $this->notify->all("clearMeeples", _('${player_name} returns their meeples to the supply'), [

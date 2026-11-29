@@ -131,13 +131,15 @@ class PlayerTurn extends GameState
                 if ($tile->type == "predator" || $tile->type == "bubbles" || $tile->location != "revealed") {
                     throw new \Bga\GameFramework\UserException(_("Not a valid selection"));
                 } else {
+                    $tempTile = $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId);
+
                     $this->game->tileManager->addTileToGrid($tile, $activePlayerId, $depth);
 
                     $this->notify->all("tileAdded", _('${player_name} adds a tile to their grid'), [
                         "player_name" => $this->game->getPlayerNameById($activePlayerId),
                         "player_id" => $activePlayerId,
                         "tile" => $tile,
-                        "prevTile" => $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId)
+                        "prevTile" => $tempTile
                     ]);
 
                     $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");

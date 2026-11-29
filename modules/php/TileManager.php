@@ -8,6 +8,7 @@ use Bga\GameFramework\Components\ItemManager\Item;
 use Bga\GameFramework\Components\ItemManager\ItemLocation;
 use Bga\GameFramework\Components\ItemManager\ItemManager;
 use Bga\GameFramework\Helpers\Collection;
+use Bga\GameFramework\UserException;
 use Bga\Games\DeepDive\Game;
 use Bga\Games\DeepDive\Tile;
 
@@ -244,7 +245,9 @@ class TileManager {
             throw new \Bga\GameFramework\UserException(_("Undefined error - please reload and/or raise a bug report"));
         } else if ($tile->depth == $depth || ($tile == $this->getTemporaryTileOfPlayer($playerId))) {
             $this->tiles->moveItem($tile, ["hand", $playerId]);
-            $this->setPlayerOn(-1, $tile);
+            if ($this->getTemporaryTileOfPlayer($playerId)) $this->setPlayerOn(-1, $this->getTemporaryTileOfPlayer($playerId));
+
+            if ($tile->type != "rock") $this->game->bga->playerScore->inc($playerId, $this->game->tileManager->getScoreDelta($playerId, $tile));
         }
     }
 
@@ -271,5 +274,48 @@ class TileManager {
         $this->tiles->moveItem($tile, "removed");
 
         return $tile;
+    }
+
+    private function getIndex(array $green, array $yellow, array $pink, Tile $tile) {
+        for ($i = 0; $i < max(count($green), count($yellow), count($pink)); $i++) {
+            if ($i < count($green) && $green[$i]->id == $tile->id) return $i;
+            if ($i < count($yellow) && $yellow[$i]->id == $tile->id) return $i;
+            if ($i < count($pink) && $pink[$i]->id == $tile->id) return $i;
+        }
+    }
+
+    public function getScoreDelta(int $playerId, Tile $tile): int {
+        if ($tile->type == "rock") return 0;
+
+        $tiles = [];
+
+        $green = $this->tiles->getItemsInLocation(["hand", $playerId])->filter(fn($t) => $t->type == "green")->sort(fn($t1, $t2) => $t1->order - $t2->order)->values();
+        $yellow = $this->tiles->getItemsInLocation(["hand", $playerId])->filter(fn($t) => $t->type == "yellow")->sort(fn($t1, $t2) => $t1->order - $t2->order)->values();
+        $pink = $this->tiles->getItemsInLocation(["hand", $playerId])->filter(fn($t) => $t->type == "pink")->sort(fn($t1, $t2) => $t1->order - $t2->order)->values();
+
+        $index = $this->getIndex($green, $yellow, $pink, $tile);
+
+        if ($index < count($green)) $tiles[] = $green[$index];
+        if ($index < count($yellow)) $tiles[] = $yellow[$index];
+        if ($index < count($pink)) $tiles[] = $pink[$index];
+
+        $endScore = 0;
+        $startScore = 0;
+        foreach ($tiles as $t) {
+            $endScore += $t->points;
+            if ($t->type != $tile->type) $startScore += $t->points;
+        }
+
+        $this->game->notify->all("test", '', [
+            "tiles" => $tiles,
+            "end" => $endScore,
+            "start" => $startScore,
+            "count" => count($tiles)
+        ]);
+
+        if (count($tiles) < 3) $endScore /= 2;
+        $startScore /= 2;
+
+        return (int)floor($endScore) - (int)floor($startScore);
     }
 }
