@@ -21,7 +21,8 @@ class PlayerTurn extends GameState
 
             // optional
             description: clienttranslate('${actplayer} must pick a tile'),
-            descriptionMyTurn: clienttranslate('${you} must pick a tile')
+            descriptionMyTurn: clienttranslate('${you} must pick a tile'),
+            updateGameProgression: true
         );
     }
 

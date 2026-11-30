@@ -226,6 +226,22 @@ class TileManager {
         }
     }
 
+    public function getMaxSizes(): array {
+        switch ($this->game->getPlayersNumber()) {
+            case 2:
+                return [26, 22, 15, 10, 10];
+            case 3:
+                return [30, 26, 19, 14, 14];
+            case 4:
+                return [39, 35, 25, 18, 18];
+            case 5:
+                return [38, 34, 24, 17, 17];
+            case 6:
+                return [37, 33, 23, 16, 16];
+        }
+        return [];
+    }
+
     public function getDepthSize(int $depth): int {
         return $this->tiles->countItemsInLocation(["deck", $depth]);
     }

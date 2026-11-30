@@ -20,7 +20,6 @@ namespace Bga\Games\DeepDive;
 
 use Bga\Games\DeepDive\States\PlayerTurn;
 
-// FIXME remove x tiles at start
 class Game extends \Bga\GameFramework\Table
 {
     public TileManager $tileManager;
@@ -52,9 +51,14 @@ class Game extends \Bga\GameFramework\Table
      */
     public function getGameProgression()
     {
-        // TODO: compute and return the game progression
+        $maxSize = $this->tileManager->getMaxSizes();
+        $deckPercentages = [];
 
-        return 0;
+        for ($i = 0; $i < 5; $i++) {
+            $deckPercentages[] = 1 - $this->tileManager->getDepthSize($i + 1) / $maxSize[$i];
+        }
+
+        return max($deckPercentages) * 100;
     }
 
     /**
