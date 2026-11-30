@@ -56,7 +56,7 @@ class PlayerTurn extends GameState
         if ($activePlayerId == $this->globals->get("firstPlayer")) {
             if ($this->globals->get("phase") == 1) {
                 $this->globals->set("phase", 2);
-                $this->notify->all("lastDive", 'One turn left!');
+                $this->notify->all("lastDive", clienttranslate('One turn left!'));
             } else if ($this->globals->get("phase") == 3) {
                 return 99;
             }
@@ -65,6 +65,8 @@ class PlayerTurn extends GameState
                 $this->globals->set("phase", 3);
             }
         }
+
+        $this->game->giveExtraTime($activePlayerId);
     }   
 
     #[PossibleAction]
@@ -82,7 +84,7 @@ class PlayerTurn extends GameState
 
         if (in_array($depth - 1, $depthOptions) || in_array($depth - 1, $rockOptions)) {
             if (!in_array($depth - 1, $depthOptions)) {
-                $this->notify->all("useRock", '${player_name} used a rock', [
+                $this->notify->all("useRock", clienttranslate('${player_name} used a rock'), [
                     "player_id" => $activePlayerId,
                     "player_name" => $this->game->getPlayerNameById($activePlayerId),
                     "tile" => $this->game->tileManager->removeRockFromPlayer($activePlayerId)
@@ -97,7 +99,7 @@ class PlayerTurn extends GameState
                         $prevTile = $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId);
                     }
                     
-                    $this->notify->all("tileFlipped", _('${player_name} reveals a tile from depth ${realDepth}'), [
+                    $this->notify->all("tileFlipped", clienttranslate('${player_name} reveals a tile from depth ${realDepth}'), [
                         "player_name" => $this->game->getPlayerNameById($activePlayerId),
                         "player_id" => $activePlayerId,
                         "realDepth" => $depth,
@@ -129,7 +131,7 @@ class PlayerTurn extends GameState
                                     $this->game->tileManager->setPlayerOn(-1, $tile);
                                 }
 
-                                $this->notify->all("clearMeeples", _('${player_name} returns their meeples to the supply'), [
+                                $this->notify->all("clearMeeples", clienttranslate('${player_name} returns their meeples to the supply'), [
                                     "player_name" => $this->game->getPlayerNameById($activePlayerId),
                                     "player_id" => $activePlayerId,
                                     "tiles" => $meepletiles
@@ -143,7 +145,7 @@ class PlayerTurn extends GameState
                     } else if ($newTile->depth == 5) {
                         $this->game->tileManager->addTileToGrid($newTile, $activePlayerId, $depth);
 
-                        $this->notify->all("tileAdded", _('${player_name} adds a tile to their grid'), [
+                        $this->notify->all("tileAdded", clienttranslate('${player_name} adds a tile to their grid'), [
                             "player_name" => $this->game->getPlayerNameById($activePlayerId),
                             "player_id" => $activePlayerId,
                             "tile" => $newTile
@@ -156,19 +158,19 @@ class PlayerTurn extends GameState
 
                     return PlayerTurn::class;
                 } else {
-                    throw new UserException(_("Deck is empty."));
+                    throw new UserException(clienttranslate("Deck is empty."));
                 }
             } else {
                 $tile = $this->game->tileManager->getTileWithId($tileId);
 
                 if ($tile->type == "predator" || $tile->type == "bubbles" || $tile->location != "revealed") {
-                    throw new \Bga\GameFramework\UserException(_("Not a valid selection"));
+                    throw new \Bga\GameFramework\UserException(clienttranslate("Not a valid selection"));
                 } else {
                     $tempTile = $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId);
 
                     $this->game->tileManager->addTileToGrid($tile, $activePlayerId, $depth);
 
-                    $this->notify->all("tileAdded", _('${player_name} adds a tile to their grid'), [
+                    $this->notify->all("tileAdded", clienttranslate('${player_name} adds a tile to their grid'), [
                         "player_name" => $this->game->getPlayerNameById($activePlayerId),
                         "player_id" => $activePlayerId,
                         "tile" => $tile,
@@ -182,7 +184,7 @@ class PlayerTurn extends GameState
                 }
             }
         } else {
-            throw new UserException(_("Not a valid tile. Please reload and try again."));
+            throw new UserException(clienttranslate("Not a valid tile. Please reload and try again."));
         }
     }
 

@@ -50,11 +50,11 @@ class PredatorTurn extends GameState
         $tile = $this->game->tileManager->getTileWithId($tileId);
 
         if ($tile->location != "revealed") {
-            throw new \Bga\GameFramework\UserException(_("Not a valid selection"));
+            throw new \Bga\GameFramework\UserException(clienttranslate("Not a valid selection"));
         } else {
             $this->game->tileManager->addTileToGrid($tile, $activePlayerId, $tile->depth);
 
-            $this->notify->all("tileAdded", _('${player_name} adds a tile to their grid'), [
+            $this->notify->all("tileAdded", clienttranslate('${player_name} adds a tile to their grid'), [
                 "player_name" => $this->game->getPlayerNameById($activePlayerId),
                 "player_id" => $activePlayerId,
                 "tile" => $tile
@@ -65,7 +65,7 @@ class PredatorTurn extends GameState
                 $this->game->tileManager->setPlayerOn(-1, $tile);
             }
 
-            $this->notify->all("clearMeeples", _('${player_name} returns their meeples to the supply'), [
+            $this->notify->all("clearMeeples", clienttranslate('${player_name} returns their meeples to the supply'), [
                 "player_name" => $this->game->getPlayerNameById($activePlayerId),
                 "player_id" => $activePlayerId,
                 "tiles" => $meepletiles

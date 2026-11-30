@@ -284,7 +284,7 @@ class TileManager {
 
     public function addTileToGrid(Tile $tile, int $playerId, int $depth): void {
         if ($tile->type == "bubbles" || $tile->type == "predator") {
-            throw new \Bga\GameFramework\UserException(_("Undefined error - please reload and/or raise a bug report"));
+            throw new \Bga\GameFramework\UserException(clienttranslate("Undefined error - please reload and/or raise a bug report"));
         } else if ($tile->depth == $depth || ($tile == $this->getTemporaryTileOfPlayer($playerId))) {
             $this->tiles->moveItem($tile, ["hand", $playerId]);
             if ($this->getTemporaryTileOfPlayer($playerId)) $this->setPlayerOn(-1, $this->getTemporaryTileOfPlayer($playerId));
@@ -347,13 +347,6 @@ class TileManager {
             $endScore += $t->points;
             if ($t->type != $tile->type) $startScore += $t->points;
         }
-
-        $this->game->notify->all("test", '', [
-            "tiles" => $tiles,
-            "end" => $endScore,
-            "start" => $startScore,
-            "count" => count($tiles)
-        ]);
 
         if (count($tiles) < 3) $endScore /= 2;
         $startScore /= 2;
