@@ -205,7 +205,22 @@ export class Game {
                     `)
                 }
             }
+
+            if (gamedatas.firstPlayer == playerId) {
+                $(`playerTable-${playerId}`).insertAdjacentHTML("beforeend", `<div class="container"><div id="firstPlayer" class="firstPlayer"><div class="front"></div><div class="back"></div></div></div>`);
+                console.log(this.bga.playerPanels.getElement(playerId));
+                this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", `
+                    <div class="container panel"><div id="firstPlayerPanel" class="firstPlayer">
+                        <div class="front"></div>
+                        <div class="back"></div>
+                    </div></div>
+                `)
+            }
         });
+
+        if (gamedatas.phase == 2) {
+            document.querySelectorAll(".firstPlayer").forEach(e => e.classList.add("flipped"));
+        }
         
         // TODO: Set up your game interface here, according to "gamedatas"
 
@@ -297,6 +312,12 @@ export class Game {
 
     async notif_useRock(args: {player_id: number, player_name: string, tile: Tile}) {
         this.handStocks[args.player_id]["rock"].removeCard(args.tile, {fadeOut: true})
+    }
+
+    async notif_lastDive(args: {}) {
+        document.querySelectorAll(".firstPlayer").forEach(e => {
+            e.classList.add("flipped");
+        })
     }
     
     /*

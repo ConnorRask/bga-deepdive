@@ -7,6 +7,8 @@ interface DeepDiveGamedatas extends Gamedatas<DeepDivePlayer> {
     // Add here variables you set up in getAllDatas
     decks: [number, number, number, number, number]
     revealed: [Tile[], Tile[], Tile[], Tile[], Tile[]]
+    firstPlayer: number
+    phase: number
 }
 
 /*

@@ -100,4 +100,40 @@
   margin-right: -10px;
 }
 
+.container {
+  perspective: 500px;
+  aspect-ratio: 666/828;
+  width: 100px;
+  align-self: flex-start;
+}
+.container.panel {
+  width: 50px;
+}
+
+.firstPlayer {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s ease;
+  transform-style: preserve-3d;
+}
+.firstPlayer.flipped {
+  transform: rotateY(180deg);
+}
+.firstPlayer > div {
+  background-image: url("img/firstLast.webp");
+  background-size: 200% 100%;
+  backface-visibility: hidden;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  filter: drop-shadow(1px 1px black);
+}
+.firstPlayer .front {
+  background-position: 0 0;
+}
+.firstPlayer .back {
+  background-position: -100% 0;
+  transform: rotateY(180deg);
+}
+
 /*# sourceMappingURL=deepdive.css.map */

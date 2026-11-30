@@ -36,7 +36,7 @@ class PlayerTurn extends GameState
         do {
             $depth++;
             $depthOptions[] = $depth;
-        } while ($depth < 4 && $this->game->tileManager->isPlayerOnPredator($activePlayerId, $depth));
+        } while ($depth < 4 && ($this->game->tileManager->isPlayerOnPredator($activePlayerId, $depth) || $this->game->tileManager->isDeckEmpty($depth + 1)));
 
         if ($this->game->tileManager->doesPlayerHaveRock($activePlayerId) && $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId) == null) $depthOptions = [0, 1, 2, 3, 4];
 
@@ -48,6 +48,22 @@ class PlayerTurn extends GameState
 
     function onEnteringState(int $activePlayerId) {
         // the code to run when entering the state
+        for ($depth = 1; $depth <= 5; $depth++) {
+            if ($this->game->tileManager->isDeckEmpty($depth) && $this->globals->get("phase") == 0) $this->globals->set("phase", 1);
+        }
+
+        if ($activePlayerId == $this->globals->get("firstPlayer")) {
+            if ($this->globals->get("phase") == 1) {
+                $this->globals->set("phase", 2);
+                $this->notify->all("lastDive", 'One turn left!');
+            } else if ($this->globals->get("phase") == 3) {
+                return 99;
+            }
+        } else {
+            if ($this->globals->get("phase") == 2) {
+                $this->globals->set("phase", 3);
+            }
+        }
     }   
 
     #[PossibleAction]
@@ -59,7 +75,7 @@ class PlayerTurn extends GameState
         do {
             $i++;
             $depthOptions[] = $i;
-        } while ($i < 4 && $this->game->tileManager->isPlayerOnPredator($activePlayerId, $i));
+        } while ($i < 4 && ($this->game->tileManager->isPlayerOnPredator($activePlayerId, $i) || $this->game->tileManager->isDeckEmpty($i + 1)));
 
         if ($this->game->tileManager->doesPlayerHaveRock($activePlayerId) && $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId) == null) $rockOptions = [0, 1, 2, 3, 4];
 
@@ -73,58 +89,74 @@ class PlayerTurn extends GameState
             }
 
             if ($fromDeck) {
-                $newTile = $this->game->tileManager->pickItemFromDeck($depth);
-                $prevTile = null;
-                if ($depth > 1) {
-                    $prevTile = $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId);
-                }
-                
-                $this->notify->all("tileFlipped", _('${player_name} reveals a tile from depth ${realDepth}'), [
-                    "player_name" => $this->game->getPlayerNameById($activePlayerId),
-                    "player_id" => $activePlayerId,
-                    "realDepth" => $depth,
-                    "tile" => $newTile,
-                    "prevTile" => $prevTile
-                ]);
-
-                $this->game->DbQuery("UPDATE `player` SET `depth` = $depth WHERE `player_id` = $activePlayerId");
-
-                $this->game->tileManager->setPlayerOn($activePlayerId, $newTile);
-                if ($prevTile != null) {
-                    $this->game->tileManager->setPlayerOn(-1, $prevTile);
-                }
-
-                if ($newTile->type == "predator") {
-                    if (sizeof($this->game->tileManager->getTilesWithPlayer($activePlayerId)) == 3) {
-                        $total = 0;
-                        foreach($this->game->tileManager->getTilesWithPlayer($activePlayerId) as $tile) {
-                            $total += $this->game->tileManager->countSelectableAtDepth($tile->depth);
-                        }
-
-                        if ($total > 0) {
-                            $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
-
-                            return PredatorTurn::class;
-                        }
+                if (!$this->game->tileManager->isDeckEmpty($depth)) {
+                    $newTile = $this->game->tileManager->pickItemFromDeck($depth);
+                    $prevTile = null;
+                    if ($depth > 1) {
+                        $prevTile = $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId);
                     }
-
-                    $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
-                    $this->game->activeNextPlayer();
-                } else if ($newTile->depth == 5) {
-                    $this->game->tileManager->addTileToGrid($newTile, $activePlayerId, $depth);
-
-                    $this->notify->all("tileAdded", _('${player_name} adds a tile to their grid'), [
+                    
+                    $this->notify->all("tileFlipped", _('${player_name} reveals a tile from depth ${realDepth}'), [
                         "player_name" => $this->game->getPlayerNameById($activePlayerId),
                         "player_id" => $activePlayerId,
-                        "tile" => $newTile
+                        "realDepth" => $depth,
+                        "tile" => $newTile,
+                        "prevTile" => $prevTile
                     ]);
 
-                    $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
+                    $this->game->DbQuery("UPDATE `player` SET `depth` = $depth WHERE `player_id` = $activePlayerId");
 
-                    $this->game->activeNextPlayer();
+                    $this->game->tileManager->setPlayerOn($activePlayerId, $newTile);
+                    if ($prevTile != null) {
+                        $this->game->tileManager->setPlayerOn(-1, $prevTile);
+                    }
+
+                    if ($newTile->type == "predator") {
+                        if (sizeof($this->game->tileManager->getTilesWithPlayer($activePlayerId)) == 3) {
+                            $total = 0;
+                            foreach($this->game->tileManager->getTilesWithPlayer($activePlayerId) as $tile) {
+                                $total += $this->game->tileManager->countSelectableAtDepth($tile->depth);
+                            }
+
+                            if ($total > 0) {
+                                return PredatorTurn::class;
+                            } else {
+                                $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
+
+                                $meepletiles = $this->game->tileManager->getTilesWithPlayer($activePlayerId);
+                                foreach($meepletiles as $tile) {
+                                    $this->game->tileManager->setPlayerOn(-1, $tile);
+                                }
+
+                                $this->notify->all("clearMeeples", _('${player_name} returns their meeples to the supply'), [
+                                    "player_name" => $this->game->getPlayerNameById($activePlayerId),
+                                    "player_id" => $activePlayerId,
+                                    "tiles" => $meepletiles
+                                ]);
+                            }
+                        }
+
+
+                        $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
+                        $this->game->activeNextPlayer();
+                    } else if ($newTile->depth == 5) {
+                        $this->game->tileManager->addTileToGrid($newTile, $activePlayerId, $depth);
+
+                        $this->notify->all("tileAdded", _('${player_name} adds a tile to their grid'), [
+                            "player_name" => $this->game->getPlayerNameById($activePlayerId),
+                            "player_id" => $activePlayerId,
+                            "tile" => $newTile
+                        ]);
+
+                        $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
+
+                        $this->game->activeNextPlayer();
+                    }
+
+                    return PlayerTurn::class;
+                } else {
+                    throw new UserException(_("Deck is empty."));
                 }
-
-                return PlayerTurn::class;
             } else {
                 $tile = $this->game->tileManager->getTileWithId($tileId);
 
@@ -149,7 +181,7 @@ class PlayerTurn extends GameState
                 }
             }
         } else {
-            throw new UserException(_("Not a valid tile. Please reload and try again. $depth"));
+            throw new UserException(_("Not a valid tile. Please reload and try again."));
         }
     }
 

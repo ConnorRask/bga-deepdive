@@ -208,6 +208,10 @@ class TileManager {
         return $this->tiles->countItemsInLocation(["deck", $depth]);
     }
 
+    public function isDeckEmpty(int $depth): bool {
+        return $this->tiles->getItemsInLocation(["deck", $depth])->count() == 0;
+    }
+
     public function pickItemFromDeck(int $depth): Tile {
         return $this->tiles->pickItem(["deck", $depth], ["revealed", $depth]);
     }
@@ -256,7 +260,7 @@ class TileManager {
     }
 
     public function countSelectableAtDepth(int $depth): int {
-        return $this->tiles->getItemsInLocation(["revealed", $depth])->count();
+        return $this->tiles->getItemsInLocation(["revealed", $depth])->filter(fn($t) => $t->type != "predator" && $t->type != "bubbles")->count();
     }
 
     public function isPlayerOnPredator(int $playerId, int $depth): bool {

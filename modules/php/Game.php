@@ -20,6 +20,7 @@ namespace Bga\Games\DeepDive;
 
 use Bga\Games\DeepDive\States\PlayerTurn;
 
+// FIXME remove x tiles at start
 class Game extends \Bga\GameFramework\Table
 {
     public TileManager $tileManager;
@@ -135,6 +136,9 @@ class Game extends \Bga\GameFramework\Table
             $this->tileManager->getRevealed(5)
         ];
 
+        $result["firstPlayer"] = $this->globals->get("firstPlayer");
+        $result["phase"] = $this->globals->get("phase");
+
         return $result;
     }
 
@@ -191,6 +195,9 @@ class Game extends \Bga\GameFramework\Table
 
         // Activate first player once everything has been initialized and ready.
         $this->activeNextPlayer();
+
+        $this->globals->set("firstPlayer", $this->getActivePlayerId());
+        $this->globals->set("phase", 0);
 
         return PlayerTurn::class;
     }
