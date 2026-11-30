@@ -234,7 +234,6 @@ class Game {
         while (order[0] != this.bga.players.getCurrentPlayerId()) {
             order.push(order.shift());
         }
-        // TODO add name above each & put in right order
         order.forEach(playerId => {
             $('player-tables').insertAdjacentHTML("beforeend", /* html */ `
                 <div id="playerContainer-${playerId}" class="playerContainer whiteblock">
@@ -298,7 +297,6 @@ class Game {
         if (gamedatas.phase == 2) {
             document.querySelectorAll(".firstPlayer").forEach(e => e.classList.add("flipped"));
         }
-        // TODO: Set up your game interface here, according to "gamedatas"
         // Setup game notifications to handle (see "setupNotifications" method below)
         this.setupNotifications();
         console.log("Ending game setup");

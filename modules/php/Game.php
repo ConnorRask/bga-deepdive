@@ -106,8 +106,6 @@ class Game extends \Bga\GameFramework\Table
             "SELECT `player_id` AS `id`, `player_score` AS `score` FROM `player`"
         );
 
-        // TODO: Gather all information about current game situation (visible by player $currentPlayerId).
-
         $result["decks"] = [
             $this->tileManager->getDepthSize(1), 
             $this->tileManager->getDepthSize(2), 
@@ -189,7 +187,6 @@ class Game extends \Bga\GameFramework\Table
         // $this->tableStats->init('table_teststat1', 0);
         // $this->playerStats->init('player_teststat1', 0);
 
-        // TODO: Setup the initial game situation here.
         $this->tileManager->initDb();
         $this->tileManager->setup();
 

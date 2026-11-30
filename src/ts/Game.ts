@@ -152,7 +152,6 @@ export class Game {
             order.push(order.shift());
         }
 
-        // TODO add name above each & put in right order
         order.forEach(playerId => {
             $('player-tables').insertAdjacentHTML("beforeend", /* html */`
                 <div id="playerContainer-${playerId}" class="playerContainer whiteblock">
@@ -221,8 +220,6 @@ export class Game {
         if (gamedatas.phase == 2) {
             document.querySelectorAll(".firstPlayer").forEach(e => e.classList.add("flipped"));
         }
-        
-        // TODO: Set up your game interface here, according to "gamedatas"
 
         // Setup game notifications to handle (see "setupNotifications" method below)
         this.setupNotifications();
@@ -319,13 +316,4 @@ export class Game {
             e.classList.add("flipped");
         })
     }
-    
-    /*
-    Example:
-    async notif_cardPlayed( args ) {
-        // Note: args contains the arguments specified during you "notifyAllPlayers" / "notifyPlayer" PHP call
-        
-        // TODO: play the card in the user interface.
-    }
-    */
 }

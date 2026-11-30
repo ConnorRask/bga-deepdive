@@ -202,6 +202,28 @@ class TileManager {
         } 
 
         $this->tiles->createItems($tiles->values());
+
+        $num = 0;
+        switch ($this->game->getPlayersNumber()) {
+            case 2:
+                $num = 7;
+                break;
+            case 3:
+                $num = 3;
+                break;
+            case 4:
+                $num = 5;
+                break;
+            case 5:
+                $num = 4;
+                break;
+            case 6:
+                $num = 3;
+                break;
+        }
+        for ($i = 1; $i <= 5; $i++) {
+            $this->tiles->pickItems($num, ["deck", $i], "removed");
+        }
     }
 
     public function getDepthSize(int $depth): int {
