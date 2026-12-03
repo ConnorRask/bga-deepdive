@@ -14,7 +14,6 @@ export class PlayerTurn {
      */
     onEnteringState(args: PlayerTurnArgs, isCurrentPlayerActive: boolean) {
         if (isCurrentPlayerActive) {
-            console.log(args);
             if (args.prevTile && args.prevTile.type != "bubbles") {
                 this.game.tileManager.getCardStock(args.prevTile).setSelectionMode("single", [args.prevTile]);
             }

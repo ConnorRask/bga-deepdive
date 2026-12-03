@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\DeepDive;
 
+use Bga\GameFramework\Table;
 use Bga\Games\DeepDive\States\PlayerTurn;
 
 class Game extends \Bga\GameFramework\Table
@@ -154,6 +155,8 @@ class Game extends \Bga\GameFramework\Table
         // number of colors defined here must correspond to the maximum number of players allowed for the gams.
         $gameinfos = $this->getGameinfos();
         $default_colors = $gameinfos['player_colors'];
+        shuffle($default_colors);
+        $saved = $default_colors;
         $query_values = [];
 
         foreach ($players as $player_id => $player) {
@@ -178,7 +181,7 @@ class Game extends \Bga\GameFramework\Table
             )
         );
 
-        $this->reattributeColorsBasedOnPreferences($players, $gameinfos["player_colors"]);
+        $this->reattributeColorsBasedOnPreferences($players, $saved);
         $this->reloadPlayersBasicInfos();
 
         // Init global values with their initial values.

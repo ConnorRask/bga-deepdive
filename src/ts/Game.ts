@@ -207,7 +207,6 @@ export class Game {
 
             if (gamedatas.firstPlayer == playerId) {
                 $(`playerTable-${playerId}`).insertAdjacentHTML("beforeend", `<div class="container"><div id="firstPlayer" class="firstPlayer"><div class="front"></div><div class="back"></div></div></div>`);
-                console.log(this.bga.playerPanels.getElement(playerId));
                 this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", `
                     <div class="container panel"><div id="firstPlayerPanel" class="firstPlayer">
                         <div class="front"></div>
@@ -261,10 +260,6 @@ export class Game {
         this.bga.notifications.setupPromiseNotifications({
             // logger: console.log
         });
-    }
-
-    async notif_test(args: any) {
-        console.log(args)
     }
 
     async notif_tileFlipped(args: {player_id: number, player_name: string, realDepth: number, tile: Tile, prevTile: Tile|null}) {

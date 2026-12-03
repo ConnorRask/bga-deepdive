@@ -23,7 +23,6 @@ class PlayerTurn {
      */
     onEnteringState(args, isCurrentPlayerActive) {
         if (isCurrentPlayerActive) {
-            console.log(args);
             if (args.prevTile && args.prevTile.type != "bubbles") {
                 this.game.tileManager.getCardStock(args.prevTile).setSelectionMode("single", [args.prevTile]);
             }
@@ -285,7 +284,6 @@ class Game {
             }
             if (gamedatas.firstPlayer == playerId) {
                 $(`playerTable-${playerId}`).insertAdjacentHTML("beforeend", `<div class="container"><div id="firstPlayer" class="firstPlayer"><div class="front"></div><div class="back"></div></div></div>`);
-                console.log(this.bga.playerPanels.getElement(playerId));
                 this.bga.playerPanels.getElement(playerId).insertAdjacentHTML("beforeend", `
                     <div class="container panel"><div id="firstPlayerPanel" class="firstPlayer">
                         <div class="front"></div>
@@ -329,9 +327,6 @@ class Game {
         this.bga.notifications.setupPromiseNotifications({
         // logger: console.log
         });
-    }
-    async notif_test(args) {
-        console.log(args);
     }
     async notif_tileFlipped(args) {
         await this.revealedStocks[args.realDepth - 1].addCard(args.tile, {
