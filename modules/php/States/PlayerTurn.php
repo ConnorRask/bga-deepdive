@@ -117,6 +117,7 @@ class PlayerTurn extends GameState
                     }
 
                     if ($newTile->type == "predator") {
+                        $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
                         if (sizeof($this->game->tileManager->getTilesWithPlayer($activePlayerId)) == 3) {
                             $total = 0;
                             foreach($this->game->tileManager->getTilesWithPlayer($activePlayerId) as $tile) {
@@ -126,7 +127,6 @@ class PlayerTurn extends GameState
                             if ($total > 0) {
                                 return PredatorTurn::class;
                             } else {
-                                $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
 
                                 $meepletiles = $this->game->tileManager->getTilesWithPlayer($activePlayerId);
                                 foreach($meepletiles as $tile) {
@@ -141,8 +141,6 @@ class PlayerTurn extends GameState
                             }
                         }
 
-
-                        $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
                         $this->game->activeNextPlayer();
                     } else if ($newTile->depth == 5) {
                         $this->game->tileManager->addTileToGrid($newTile, $activePlayerId, $depth);
