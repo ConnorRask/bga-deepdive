@@ -135,3 +135,13 @@
   background-position: -100% 0;
   transform: rotateY(180deg);
 }
+
+.notif_tile {
+  background-image: url("img/tiles.webp");
+  background-size: 1000% 1000%;
+  width: 60px;
+  aspect-ratio: 90/87;
+  border-radius: 3px;
+}
+
+/*# sourceMappingURL=deepdive.css.map */

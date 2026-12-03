@@ -99,12 +99,14 @@ class PlayerTurn extends GameState
                         $prevTile = $this->game->tileManager->getTemporaryTileOfPlayer($activePlayerId);
                     }
                     
-                    $this->notify->all("tileFlipped", clienttranslate('${player_name} reveals a tile from depth ${realDepth}'), [
+                    $this->notify->all("tileFlipped", clienttranslate('${player_name} reveals') . '<div class="notif_tile" style="background-position: -${x}00% -${y}00%"></div>', [
                         "player_name" => $this->game->getPlayerNameById($activePlayerId),
                         "player_id" => $activePlayerId,
                         "realDepth" => $depth,
                         "tile" => $newTile,
-                        "prevTile" => $prevTile
+                        "prevTile" => $prevTile,
+                        "x" => $newTile->coords["x"],
+                        "y" => $newTile->coords["y"]
                     ]);
 
                     $this->game->DbQuery("UPDATE `player` SET `depth` = $depth WHERE `player_id` = $activePlayerId");
@@ -145,10 +147,12 @@ class PlayerTurn extends GameState
                     } else if ($newTile->depth == 5) {
                         $this->game->tileManager->addTileToGrid($newTile, $activePlayerId, $depth);
 
-                        $this->notify->all("tileAdded", clienttranslate('${player_name} adds a tile to their grid'), [
+                        $this->notify->all("tileAdded", clienttranslate('${player_name} collects') . '<div class="notif_tile" style="background-position: -${x}00% -${y}00%"></div>', [
                             "player_name" => $this->game->getPlayerNameById($activePlayerId),
                             "player_id" => $activePlayerId,
-                            "tile" => $newTile
+                            "tile" => $newTile,
+                            "x" => $newTile->coords["x"],
+                            "y" => $newTile->coords["y"]
                         ]);
 
                         $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");
@@ -170,11 +174,13 @@ class PlayerTurn extends GameState
 
                     $this->game->tileManager->addTileToGrid($tile, $activePlayerId, $depth);
 
-                    $this->notify->all("tileAdded", clienttranslate('${player_name} adds a tile to their grid'), [
+                    $this->notify->all("tileAdded", clienttranslate('${player_name} collects') . '<div class="notif_tile" style="background-position: -${x}00% -${y}00%"></div>', [
                         "player_name" => $this->game->getPlayerNameById($activePlayerId),
                         "player_id" => $activePlayerId,
                         "tile" => $tile,
-                        "prevTile" => $tempTile
+                        "prevTile" => $tempTile,
+                        "x" => $tile->coords["x"],
+                        "y" => $tile->coords["y"]
                     ]);
 
                     $this->game->DbQuery("UPDATE `player` SET `depth` = 0 WHERE `player_id` = $activePlayerId");

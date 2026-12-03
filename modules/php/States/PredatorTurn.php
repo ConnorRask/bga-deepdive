@@ -54,11 +54,14 @@ class PredatorTurn extends GameState
         } else {
             $this->game->tileManager->addTileToGrid($tile, $activePlayerId, $tile->depth);
 
-            $this->notify->all("tileAdded", clienttranslate('${player_name} adds a tile to their grid'), [
+            $this->notify->all("tileAdded", clienttranslate('${player_name} collects') . '<div class="notif_tile" style="background-position: -${x}00% -${y}00%"></div>', [
                 "player_name" => $this->game->getPlayerNameById($activePlayerId),
                 "player_id" => $activePlayerId,
-                "tile" => $tile
+                "tile" => $tile,
+                "x" => $tile->coords["x"],
+                "y" => $tile->coords["y"]
             ]);
+
 
             $meepletiles = $this->game->tileManager->getTilesWithPlayer($activePlayerId);
             foreach($meepletiles as $tile) {

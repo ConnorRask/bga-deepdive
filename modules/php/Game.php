@@ -168,8 +168,6 @@ class Game extends \Bga\GameFramework\Table
             ]);
         }
 
-        // FIXME shuffle colours
-
         // Create players based on generic information.
         //
         // NOTE: You can add extra field on player table in the database (see dbmodel.sql) and initialize
