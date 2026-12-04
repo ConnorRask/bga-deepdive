@@ -58,7 +58,6 @@ class PlayerTurn extends GameState
                 $this->globals->set("phase", "last");
                 $this->notify->all("lastDive", clienttranslate('One turn left!'));
             } else if ($this->globals->get("phase") == "endAtFirst") {
-                // TODO tie breaker
                 return 99;
             }
         } else {

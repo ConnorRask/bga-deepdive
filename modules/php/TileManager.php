@@ -349,6 +349,7 @@ class TileManager {
         }
 
         if (count($tiles) < 3) $endScore /= 2;
+        else $this->game->playerScoreAux->inc($playerId, 1);
         $startScore /= 2;
 
         return (int)floor($endScore) - (int)floor($startScore);
