@@ -192,8 +192,10 @@ class PlayerTurn extends GameState
         }
     }
 
-    function zombie(int $playerId): string {
+    function zombie(int $playerId) {
         // the code to run when the player is a Zombie
-        return "";
+        $args = $this->getArgs($playerId);
+        $depths = $args["depthOptions"];
+        return $this->actDoAction($playerId, 200, true, $depths[count($depths) - 1] + 1);
     }
 }

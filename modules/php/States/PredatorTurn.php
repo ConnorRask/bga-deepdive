@@ -81,6 +81,6 @@ class PredatorTurn extends GameState
 
     function zombie(int $playerId): string {
         // the code to run when the player is a Zombie
-        return "";
+        return $this->actPickTile($playerId, $this->game->tileManager->getZombieTile($playerId)->id);
     }
 }

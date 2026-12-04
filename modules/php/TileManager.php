@@ -353,4 +353,16 @@ class TileManager {
 
         return (int)floor($endScore) - (int)floor($startScore);
     }
+
+    public function getZombieTile(int $playerId): Tile {
+        $possible = [];
+        
+        foreach ($this->getTilesWithPlayer($playerId) as $tile) {
+            $possible[] = $this->tiles->getItemsInLocation(["revealed", $tile->depth])->sort(fn($a, $b) => $a->points - $b->points)->last();
+        }
+
+        usort($possible, fn($a, $b) => $b->points - $a->points);
+
+        return $possible[0];
+    }
 }
