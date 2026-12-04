@@ -293,6 +293,7 @@ class Game {
             }
         });
         if (gamedatas.phase == "last" || gamedatas.phase == "endAtFirst") {
+            this.bga.gameArea.addLastTurnBanner(_("This is the final round!"));
             document.querySelectorAll(".firstPlayer").forEach(e => e.classList.add("flipped"));
         }
         // Setup game notifications to handle (see "setupNotifications" method below)
@@ -373,6 +374,7 @@ class Game {
         document.querySelectorAll(".firstPlayer").forEach(e => {
             e.classList.add("flipped");
         });
+        this.bga.gameArea.addLastTurnBanner(_("This is the final round!"));
     }
 }
 
