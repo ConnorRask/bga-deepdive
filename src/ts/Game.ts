@@ -216,7 +216,7 @@ export class Game {
             }
         });
 
-        if (gamedatas.phase == 2) {
+        if (gamedatas.phase == "last" || gamedatas.phase == "endAtFirst") {
             document.querySelectorAll(".firstPlayer").forEach(e => e.classList.add("flipped"));
         }
 

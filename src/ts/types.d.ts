@@ -8,7 +8,7 @@ interface DeepDiveGamedatas extends Gamedatas<DeepDivePlayer> {
     decks: [number, number, number, number, number]
     revealed: [Tile[], Tile[], Tile[], Tile[], Tile[]]
     firstPlayer: number
-    phase: number
+    phase: string
 }
 
 /*

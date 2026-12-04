@@ -199,7 +199,7 @@ class Game extends \Bga\GameFramework\Table
         $this->activeNextPlayer();
 
         $this->globals->set("firstPlayer", $this->getActivePlayerId());
-        $this->globals->set("phase", 0);
+        $this->globals->set("phase", "normal");
 
         return PlayerTurn::class;
     }

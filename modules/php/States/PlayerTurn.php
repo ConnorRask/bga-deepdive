@@ -50,19 +50,22 @@ class PlayerTurn extends GameState
     function onEnteringState(int $activePlayerId) {
         // the code to run when entering the state
         for ($depth = 1; $depth <= 5; $depth++) {
-            if ($this->game->tileManager->isDeckEmpty($depth) && $this->globals->get("phase") == 0) $this->globals->set("phase", 1);
+            if ($this->game->tileManager->isDeckEmpty($depth) && $this->globals->get("phase") == "normal") $this->globals->set("phase", "notFirst");
         }
 
         if ($activePlayerId == $this->globals->get("firstPlayer")) {
-            if ($this->globals->get("phase") == 1) {
-                $this->globals->set("phase", 2);
+            if ($this->globals->get("phase") == "waitForLast") {
+                $this->globals->set("phase", "last");
                 $this->notify->all("lastDive", clienttranslate('One turn left!'));
-            } else if ($this->globals->get("phase") == 3) {
+            } else if ($this->globals->get("phase") == "endAtFirst") {
+                // TODO tie breaker
                 return 99;
             }
         } else {
-            if ($this->globals->get("phase") == 2) {
-                $this->globals->set("phase", 3);
+            if ($this->globals->get("phase") == "notFirst") {
+                $this->globals->set("phase", "waitForLast");
+            } else if ($this->globals->get("phase") == "last") {
+                $this->globals->set("phase", "endAtFirst");
             }
         }
 
